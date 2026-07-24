@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - BookVerse</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Include Navbar Fragment -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container py-4">
+        <!-- Include Flash Alerts Fragment -->
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <h2 class="fw-bold mb-4"><i class="bi bi-cart3 text-primary me-2"></i> Shopping Cart</h2>
+
+        <!-- Empty Cart State -->
+        <div th:if="${#lists.isEmpty(cartItems)}" class="text-center py-5 bg-white rounded-4 shadow-sm my-4">
+            <div class="d-inline-flex align-items-center justify-content-center bg-light text-muted rounded-circle p-4 mb-3" style="width: 90px; height: 90px;">
+                <i class="bi bi-cart-x display-4"></i>
+            </div>
+            <h4 class="fw-bold">Your cart is empty</h4>
+            <p class="text-muted">Looks like you haven't added any books to your cart yet.</p>
+            <a href="/catalog" class="btn btn-primary-custom rounded-pill px-4 mt-2">
+                <i class="bi bi-book me-2"></i> Browse Book Catalog
+            </a>
+        </div>
+
+        <!-- Cart Items Table & Order Summary -->
+        <div th:unless="${#lists.isEmpty(cartItems)}" class="row g-4">
+            <!-- Cart Items Table Column -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th scope="col" class="py-3 ps-4">Book</th>
+                                    <th scope="col" class="py-3 text-center">Price</th>
+                                    <th scope="col" class="py-3 text-center">Quantity</th>
+                                    <th scope="col" class="py-3 text-end pe-4">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item : ${cartItems}">
+                                    <td class="ps-4 py-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img th:src="${item.book.imageUrl}" th:alt="${item.book.title}" class="rounded-2 shadow-sm" style="width: 54px; height: 75px; object-fit: cover;">
+                                            <div>
+                                                <h6 class="fw-bold mb-1">
+                                                    <a th:href="@{'/books/' + ${item.book.id}}" class="text-dark text-decoration-none" th:text="${item.book.title}">Book Title</a>
+                                                </h6>
+                                                <span class="small text-muted d-block" th:text="${'Author: ' + item.book.author}">Author</span>
+                                                <form action="/cart/remove/{id}" th:action="@{'/cart/remove/' + ${item.id}}" method="post" class="mt-1">
+                                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                                    <button type="submit" class="btn btn-link text-danger p-0 border-0 small text-decoration-none">
+                                                        <i class="bi bi-trash me-1"></i> Remove
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center font-weight-bold" th:text="${'$' + item.book.effectivePrice}">$29.99</td>
+                                    <td class="text-center">
+                                        <form action="/cart/update" method="post" class="d-inline-flex align-items-center gap-1">
+                                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                            <input type="hidden" name="cartItemId" th:value="${item.id}">
+                                            <input type="number" name="quantity" th:value="${item.quantity}" min="1" th:max="${item.book.stockQuantity}"
+                                                   class="form-control form-control-sm text-center fw-bold" style="width: 70px;" onchange="this.form.submit()">
+                                        </form>
+                                    </td>
+                                    <td class="text-end pe-4 fw-bold fs-6" th:text="${'$' + item.subtotal}">$29.99</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary Column -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">Order Summary</h5>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Items Subtotal</span>
+                        <span class="fw-bold" th:text="${'$' + total}">$0.00</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Estimated Shipping</span>
+                        <span class="fw-bold text-success" th:text="${total.compareTo(new java.math.BigDecimal('50.00')) >= 0 ? 'FREE' : '$5.99'}">FREE</span>
+                    </div>
+
+                    <p class="small text-muted mb-3" th:if="${total.compareTo(new java.math.BigDecimal('50.00')) < 0}">
+                        <i class="bi bi-info-circle me-1"></i> Add <strong th:text="${'$' + (new java.math.BigDecimal('50.00').subtract(total))}">$10.00</strong> more to qualify for <strong>FREE Shipping</strong>!
+                    </p>
+
+                    <hr class="my-3">
+
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fs-5 fw-bold">Total</span>
+                        <span class="fs-4 fw-extrabold text-primary" th:text="${'$' + (total.compareTo(new java.math.BigDecimal('50.00')) >= 0 ? total : total.add(new java.math.BigDecimal('5.99')))}">$0.00</span>
+                    </div>
+
+                    <a href="/checkout" class="btn btn-primary-custom w-100 rounded-pill py-3 fw-bold fs-6">
+                        Proceed to Checkout <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Include Footer Fragment -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/bootstrap.bundle.min.js"></script>
+</body>
+</html>

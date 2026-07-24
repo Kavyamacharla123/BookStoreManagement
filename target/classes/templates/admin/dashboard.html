@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - BookVerse</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Include Navbar Fragment -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container py-4">
+        <!-- Include Flash Alerts Fragment -->
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <span class="badge bg-indigo text-white px-3 py-1 rounded-pill mb-2 fw-semibold">Store Administration</span>
+                <h2 class="fw-bold mb-0">Dashboard Overview</h2>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/admin/books/new" class="btn btn-primary-custom rounded-pill">
+                    <i class="bi bi-plus-lg me-1"></i> Add New Book
+                </a>
+                <a href="/admin/orders" class="btn btn-dark-custom rounded-pill">
+                    <i class="bi bi-list-task me-1"></i> Manage Orders
+                </a>
+            </div>
+        </div>
+
+        <!-- Metrics Cards Grid -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="metric-card">
+                    <span class="text-muted small fw-bold text-uppercase">Total Sales Revenue</span>
+                    <h3 class="display-6 fw-extrabold text-dark mt-2 mb-0" th:text="${'$' + totalRevenue}">$0.00</h3>
+                    <div class="metric-icon bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-currency-dollar"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="metric-card">
+                    <span class="text-muted small fw-bold text-uppercase">Total Orders Placed</span>
+                    <h3 class="display-6 fw-extrabold text-dark mt-2 mb-0" th:text="${totalOrders}">0</h3>
+                    <div class="metric-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-bag-check"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="metric-card">
+                    <span class="text-muted small fw-bold text-uppercase">Active Book Catalog</span>
+                    <h3 class="display-6 fw-extrabold text-dark mt-2 mb-0" th:text="${totalBooks}">0</h3>
+                    <div class="metric-icon bg-info bg-opacity-10 text-info">
+                        <i class="bi bi-journal-bookmark"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Alerts & Recent Orders Row -->
+        <div class="row g-4">
+            <!-- Low Stock Inventory Warnings -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-exclamation-triangle me-2"></i> Low Stock Alerts</h5>
+                        <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill" th:text="${lowStockBooks.size() + ' Books'}">0 Books</span>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(lowStockBooks)}" class="text-center py-4 text-muted">
+                        <i class="bi bi-check-circle display-5 text-success mb-2 d-block"></i>
+                        <span>All inventory levels are healthy!</span>
+                    </div>
+
+                    <div th:unless="${#lists.isEmpty(lowStockBooks)}" class="list-group list-group-flush">
+                        <div th:each="book : ${lowStockBooks}" class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-0 text-dark" th:text="${book.title}">Book Title</h6>
+                                <span class="small text-muted" th:text="${'ISBN: ' + book.isbn}">ISBN</span>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-danger text-white rounded-pill px-3 py-1" th:text="${book.stockQuantity + ' left'}">3 left</span>
+                                <a th:href="@{'/admin/books/edit/' + ${book.id}}" class="d-block small text-primary text-decoration-none mt-1">Restock &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders Summary -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Recent Customer Orders</h5>
+                        <a href="/admin/orders" class="small text-primary text-decoration-none fw-semibold">View All Orders &rarr;</a>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(recentOrders)}" class="text-center py-4 text-muted">
+                        No orders received yet.
+                    </div>
+
+                    <div th:unless="${#lists.isEmpty(recentOrders)}" class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Tracking Ref</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="order : ${recentOrders}">
+                                    <td>
+                                        <a th:href="@{'/orders/' + ${order.orderTrackingNumber}}" class="fw-bold text-dark font-monospace text-decoration-none" th:text="${order.orderTrackingNumber}">ORD-123</a>
+                                    </td>
+                                    <td th:text="${order.user.fullName}">Customer Name</td>
+                                    <td class="fw-bold" th:text="${'$' + order.totalPrice}">$49.99</td>
+                                    <td>
+                                        <span th:if="${order.status.name() == 'PENDING'}" class="badge bg-warning text-dark">Pending</span>
+                                        <span th:if="${order.status.name() == 'PROCESSING'}" class="badge bg-info text-white">Processing</span>
+                                        <span th:if="${order.status.name() == 'SHIPPED'}" class="badge bg-primary text-white">Shipped</span>
+                                        <span th:if="${order.status.name() == 'DELIVERED'}" class="badge bg-success text-white">Delivered</span>
+                                        <span th:if="${order.status.name() == 'CANCELLED'}" class="badge bg-danger text-white">Cancelled</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Include Footer Fragment -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/bootstrap.bundle.min.js"></script>
+</body>
+</html>

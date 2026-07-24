@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer" class="footer-custom">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-book-half text-primary fs-3"></i>
+                    <span class="fs-4 fw-bold text-white">BookVerse</span>
+                </div>
+                <p class="small text-white-50">
+                    Your premier destination for physical and digital literature. Discover timeless classics, groundbreaking scientific works, and technical masterpieces.
+                </p>
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <h6 class="text-white font-weight-bold mb-3">Quick Links</h6>
+                <ul class="list-unstyled small">
+                    <li class="mb-2"><a href="/" class="text-white-50 text-decoration-none">Home</a></li>
+                    <li class="mb-2"><a href="/catalog" class="text-white-50 text-decoration-none">All Catalog</a></li>
+                    <li class="mb-2"><a href="/cart" class="text-white-50 text-decoration-none">Cart & Checkout</a></li>
+                    <li class="mb-2"><a href="/orders" class="text-white-50 text-decoration-none">My Orders</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h6 class="text-white font-weight-bold mb-3">Top Genres</h6>
+                <ul class="list-unstyled small">
+                    <li class="mb-2"><a href="/category/computer-science" class="text-white-50 text-decoration-none">Computer Science & Tech</a></li>
+                    <li class="mb-2"><a href="/category/fiction" class="text-white-50 text-decoration-none">Fiction & Literature</a></li>
+                    <li class="mb-2"><a href="/category/business" class="text-white-50 text-decoration-none">Business & Finance</a></li>
+                    <li class="mb-2"><a href="/category/science" class="text-white-50 text-decoration-none">Science & Astronomy</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h6 class="text-white font-weight-bold mb-3">Customer Support</h6>
+                <p class="small text-white-50 mb-1"><i class="bi bi-envelope me-2"></i>support@bookverse.com</p>
+                <p class="small text-white-50 mb-1"><i class="bi bi-telephone me-2"></i>+1 (800) 555-BOOK</p>
+                <p class="small text-white-50"><i class="bi bi-geo-alt me-2"></i>100 Literature Way, NY 10001</p>
+            </div>
+        </div>
+        <hr class="border-secondary my-4">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center small">
+            <p class="mb-0 text-white-50">&copy; 2026 BookVerse Inc. Built with Spring Boot 3 & Bootstrap 5.</p>
+            <div class="d-flex gap-3 mt-2 mt-sm-0">
+                <a href="#" class="text-white-50"><i class="bi bi-twitter-x"></i></a>
+                <a href="#" class="text-white-50"><i class="bi bi-github"></i></a>
+                <a href="#" class="text-white-50"><i class="bi bi-linkedin"></i></a>
+            </div>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

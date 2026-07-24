@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head></head>
+<body>
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
+    <div class="container">
+        <!-- Logo -->
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+            <i class="bi bi-book-half text-primary fs-3"></i>
+            <span class="navbar-brand-logo">BookVerse</span>
+        </a>
+
+        <!-- Mobile Toggle -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+                aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarContent">
+            <!-- Nav Links -->
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                <li class="nav-item">
+                    <a class="nav-link text-white fw-medium" href="/">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white-50" href="/catalog">All Books</a>
+                </li>
+                <!-- Category Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white-50" href="#" id="categoryDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Categories
+                    </a>
+                    <ul class="dropdown-menu border-0 shadow-lg" aria-labelledby="categoryDropdown">
+                        <li th:each="cat : ${categories}">
+                            <a class="dropdown-item d-flex align-items-center gap-2" th:href="@{'/category/' + ${cat.slug}}">
+                                <i th:class="${'bi ' + cat.icon + ' text-primary'}"></i>
+                                <span th:text="${cat.name}">Category Name</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+
+            <!-- Search Bar -->
+            <form class="d-flex me-3" action="/search" method="get">
+                <div class="input-group">
+                    <input class="form-control form-control-sm bg-dark border-secondary text-white placeholder-glow"
+                           type="search" name="query" placeholder="Search title, author, ISBN..." aria-label="Search" th:value="${searchQuery}">
+                    <button class="btn btn-sm btn-outline-light" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- User Auth & Cart Controls -->
+            <div class="d-flex align-items-center gap-3">
+                <!-- Cart Button -->
+                <a href="/cart" class="btn btn-outline-light btn-sm position-relative rounded-pill px-3">
+                    <i class="bi bi-cart3"></i>
+                    <span class="ms-1 d-none d-sm-inline">Cart</span>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                          th:text="${cartItemCount}">0</span>
+                </a>
+
+                <!-- Authenticated User Dropdown -->
+                <div sec:authorize="isAuthenticated()" class="dropdown">
+                    <button class="btn btn-primary-custom btn-sm dropdown-toggle rounded-pill px-3 d-flex align-items-center gap-2"
+                            type="button" id="userMenuDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>
+                        <span sec:authentication="name">User</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg" aria-labelledby="userMenuDropdown">
+                        <li sec:authorize="hasRole('ADMIN')">
+                            <a class="dropdown-item fw-bold text-indigo" href="/admin">
+                                <i class="bi bi-speedometer2 me-2 text-indigo"></i>Admin Dashboard
+                            </a>
+                        </li>
+                        <li sec:authorize="hasRole('ADMIN')"><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="/orders">
+                                <i class="bi bi-bag-check me-2"></i>My Orders
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form action="/logout" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Anonymous Login Buttons -->
+                <div sec:authorize="isAnonymous()" class="d-flex gap-2">
+                    <a href="/login" class="btn btn-outline-light btn-sm rounded-pill px-3">Sign In</a>
+                    <a href="/register" class="btn btn-primary-custom btn-sm rounded-pill px-3">Register</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+</body>
+</html>
